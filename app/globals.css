@@ -1,26 +1,264 @@
 @import "tailwindcss";
+@import "yet-another-react-lightbox/styles.css";
+@import "yet-another-react-lightbox/plugins/thumbnails.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* ─── Design Tokens ──────────────────────────────────────────── */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Core palette — dark luxe */
+  --color-ink:        #0a0a0a;
+  --color-ink-soft:   #111111;
+  --color-smoke:      #1a1a1a;
+  --color-ash:        #252525;
+  --color-stone:      #3a3a3a;
+  --color-fog:        #6a6a6a;
+  --color-mist:       #9a9a9a;
+
+  /* Warm neutrals */
+  --color-cream:      #f5f0e8;
+  --color-linen:      #ede8df;
+  --color-sand:       #d4c3b0;
+  --color-taupe:      #b8a898;
+
+  /* Gold accents */
+  --color-gold:       #b8964e;
+  --color-gold-light: #d4aa6a;
+  --color-gold-dark:  #8c7238;
+  --color-gold-muted: rgba(184, 150, 78, 0.15);
+
+  /* Typography */
+  --font-sans:  var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-serif: var(--font-playfair), "Playfair Display", Georgia, serif;
+
+  /* Easing */
+  --ease-smooth:   cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-expo-out: cubic-bezier(0.19, 1, 0.22, 1);
+  --ease-back:     cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ─── Base Reset & Body ──────────────────────────────────────── */
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    /* Lenis overrides scroll-behavior; keep at auto */
+    scroll-behavior: auto;
+    overflow-x: hidden;
+    font-size: 16px;
+  }
+
+  body {
+    background-color: var(--color-ink);
+    color: var(--color-cream);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    line-height: 1.7;
+  }
+
+  /* Gold text selection */
+  ::selection {
+    background-color: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  /* Accessible focus ring */
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar       { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--color-ink); }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-stone);
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: var(--color-gold); }
+
+  /* Headings use serif by default */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  /* Remove default button & anchor styling */
+  button { cursor: pointer; }
+  a { text-decoration: none; color: inherit; }
+  img, video { display: block; max-width: 100%; }
+}
+
+/* ─── Component Classes ──────────────────────────────────────── */
+@layer components {
+  /* Wide content container */
+  .container-wide {
+    max-width: 1680px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+
+  @media (min-width: 768px)  { .container-wide { padding-inline: 3rem; } }
+  @media (min-width: 1280px) { .container-wide { padding-inline: 5rem; } }
+
+  /* Glassmorphism card */
+  .glass {
+    background: rgba(10, 10, 10, 0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  /* Gold outline button */
+  .btn-gold {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.875rem 2.25rem;
+    border: 1px solid var(--color-gold);
+    color: var(--color-gold);
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: background 0.35s var(--ease-smooth), color 0.35s var(--ease-smooth);
+  }
+
+  .btn-gold:hover {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  /* Ghost cream button */
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.875rem 2.25rem;
+    border: 1px solid rgba(245, 240, 232, 0.25);
+    color: var(--color-cream);
+    font-size: 0.75rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    transition: border-color 0.3s var(--ease-smooth), background 0.3s var(--ease-smooth);
+  }
+
+  .btn-ghost:hover {
+    border-color: rgba(245, 240, 232, 0.7);
+    background: rgba(245, 240, 232, 0.05);
+  }
+
+  /* Overline label */
+  .label-overline {
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--color-gold);
+  }
+
+  /* Thin horizontal rule */
+  .rule {
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      rgba(245, 240, 232, 0.15) 30%,
+      rgba(245, 240, 232, 0.15) 70%,
+      transparent
+    );
+  }
+
+  /* Image reveal overlay (used with Framer Motion) */
+  .img-reveal {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .img-reveal::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--color-ink);
+    transform-origin: bottom;
+    transition: transform 0.9s var(--ease-expo-out);
+  }
+
+  .img-reveal.revealed::after {
+    transform: scaleY(0);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ─── Utility Overrides ──────────────────────────────────────── */
+@layer utilities {
+  .text-gradient-gold {
+    background: linear-gradient(
+      135deg,
+      var(--color-gold-dark) 0%,
+      var(--color-gold) 40%,
+      var(--color-gold-light) 60%,
+      var(--color-gold) 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .no-select {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* Ensure Lenis-managed scroll container fills properly */
+  .lenis-content {
+    will-change: transform;
+  }
+}
+
+/* ─── Lightbox Overrides ─────────────────────────────────────── */
+.yarl__root {
+  --yarl__color_backdrop: rgba(5, 5, 5, 0.97);
+  --yarl__color_button: var(--color-cream);
+  --yarl__color_button_disabled: var(--color-fog);
+  --yarl__color_button_active: var(--color-gold);
+  --yarl__thumbnails_border_color: var(--color-stone);
+  --yarl__thumbnails_border_active_color: var(--color-gold);
+}
+
+.yarl__thumbnails_thumbnail_active {
+  border-color: var(--color-gold) !important;
+}
+
+/* ─── React Photo Album Overrides ───────────────────────────── */
+.react-photo-album--masonry {
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .react-photo-album--masonry { gap: 1rem; }
+}
+
+/* ─── Animations ─────────────────────────────────────────────── */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(32px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes scroll-indicator {
+  0%   { transform: translateY(0);    opacity: 1; }
+  100% { transform: translateY(12px); opacity: 0; }
 }
